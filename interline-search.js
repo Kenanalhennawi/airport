@@ -7,10 +7,14 @@
         node.textContent = value;
         return node;
     }
+    function resetAnswers() {
+        answers.replaceChildren();
+        answers.hidden = true;
+        feedback.textContent = '';
+    }
     function renderAnswers() {
         const query = input.value.trim().toLowerCase();
-        answers.replaceChildren();
-        feedback.textContent = '';
+        resetAnswers();
         if (!query) return;
         const carriers = getUniqueInterlineCarriers();
         const exact = carriers.find(row => row.code.toLowerCase() === query);
@@ -18,6 +22,7 @@
             [row.carrier, row.code, row.remarks].some(value => (value || '').toLowerCase().includes(query))
         ).sort((a, b) => a.carrier.localeCompare(b.carrier));
         if (!matches.length) feedback.textContent = 'No match. Try the airline name or its two-character code.';
+        answers.hidden = matches.length === 0;
         for (const row of matches) {
             const card = document.createElement('article');
             card.append(element('h3', row.carrier + (row.code === '—' ? '' : ' (' + row.code + ')')));
@@ -34,7 +39,8 @@
             answers.append(card);
         }
     }
-    document.getElementById('clearBtn').addEventListener('click', () => queueMicrotask(renderAnswers));
+    document.getElementById('clearBtn').addEventListener('click', resetAnswers);
+    input.addEventListener('search', renderAnswers);
     input.addEventListener('input', () => {
         if (document.getElementById('tabInterline').getAttribute('aria-pressed') === 'true') renderAnswers();
     });
