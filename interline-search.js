@@ -1,0 +1,42 @@
+(function () {
+    const input = document.getElementById('searchInput');
+    const answers = document.getElementById('carrierAnswers');
+    const feedback = document.getElementById('carrierFeedback');
+    function element(tag, value) {
+        const node = document.createElement(tag);
+        node.textContent = value;
+        return node;
+    }
+    function renderAnswers() {
+        const query = input.value.trim().toLowerCase();
+        answers.replaceChildren();
+        feedback.textContent = '';
+        if (!query) return;
+        const carriers = getUniqueInterlineCarriers();
+        const exact = carriers.find(row => row.code.toLowerCase() === query);
+        const matches = exact ? [exact] : carriers.filter(row =>
+            [row.carrier, row.code, row.remarks].some(value => (value || '').toLowerCase().includes(query))
+        ).sort((a, b) => a.carrier.localeCompare(b.carrier));
+        if (!matches.length) feedback.textContent = 'No match. Try the airline name or its two-character code.';
+        for (const row of matches) {
+            const card = document.createElement('article');
+            card.append(element('h3', row.carrier + (row.code === '—' ? '' : ' (' + row.code + ')')));
+            const facts = document.createElement('dl');
+            const bag = {YES: 'To final destination', NO: 'Collect in Dubai', Conditional: 'Subject to eligibility and fee'};
+            const bp = row.throughCheckInBp === 'YES' ? 'At origin' :
+                row.bpAtTransfer === 'YES' ? 'At the transfer desk' :
+                row.throughCheckInBag === 'NO' && row.bpAtTransfer === 'NO' ? 'At onward check-in' : 'Confirm with the airline';
+            facts.append(element('dt', 'Checked bags'), element('dd', bag[row.throughCheckInBag] || 'Confirm with the airline'),
+                element('dt', 'Boarding pass'), element('dd', row.code === 'EK' ? 'At origin or in Dubai' : bp));
+            card.append(facts);
+            const note = (row.remarks || '').replace(/(?:IET Activation|IATCI activation)[^.]*(?:\.\s*|$)/i, '').trim();
+            if (note) card.append(element('p', note));
+            answers.append(card);
+        }
+    }
+    document.getElementById('clearBtn').addEventListener('click', () => queueMicrotask(renderAnswers));
+    input.addEventListener('input', () => {
+        if (document.getElementById('tabInterline').getAttribute('aria-pressed') === 'true') renderAnswers();
+    });
+    document.getElementById('tabInterline').addEventListener('click', () => queueMicrotask(renderAnswers));
+})();
