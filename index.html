@@ -19,6 +19,24 @@
 
     <link rel="stylesheet" href="vendor/tom-select.css">
     <link rel="stylesheet" href="style.css">
+    <style>
+        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain {
+            min-width: 0;
+            width: 100%;
+        }
+        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(1),
+        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(4),
+        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(5),
+        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(6),
+        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(7),
+        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(8),
+        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(11) {
+            display: none;
+        }
+        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain :is(td, th) {
+            white-space: normal;
+        }
+    </style>
 </head>
 
 <body>
@@ -104,6 +122,41 @@
        <div id="interlineView" class="view-panel">
     <div class="carrier-inline">
 
+
+
+        <div class="carrier-filter-wrap">
+            <span class="carrier-filter-label">Filter:</span>
+            <button type="button" class="carrier-filter-btn active" data-filter="all">All</button>
+            <button type="button" class="carrier-filter-btn" data-filter="iatci">IATCI only</button>
+            <button type="button" class="carrier-filter-btn" data-filter="iet">Bags through to destination</button>
+        </div>
+
+        <input type="checkbox" id="carrierTechnical" aria-controls="carrierTableMain">
+        <label for="carrierTechnical">Show technical details</label>
+        <div class="table-scroll">
+            <table class="carrier-table" id="carrierTableMain">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Carrier</th>
+                        <th>Code</th>
+                        <th>Accnt</th>
+                        <th>Host</th>
+                        <th>Type</th>
+                        <th>IATCI</th>
+                        <th>IATCI Type</th>
+                        <th>Boarding pass at origin?</th>
+                        <th>Bags to final destination?</th>
+                        <th>BP at transfer</th>
+                        <th>Conditions &amp; next steps</th>
+                    </tr>
+                </thead>
+                <tbody id="carrierTableBody"></tbody>
+            </table>
+        </div>
+
+        <details class="ops-info-card carrier-details">
+            <summary>Dubai connection guide and minimum times</summary>
         <section class="ops-info-card" aria-labelledby="partner-connections">
             <h3>Connecting between flydubai flights or with Emirates</h3>
             <details class="carrier-details">
@@ -202,35 +255,7 @@
             </details>
             <p><a href="https://www.flydubai.com/en/flying-with-us/partner-airlines/">flydubai partner airline guidance</a></p>
         </section>
-
-        <div class="carrier-filter-wrap">
-            <span class="carrier-filter-label">Filter:</span>
-            <button type="button" class="carrier-filter-btn active" data-filter="all">All</button>
-            <button type="button" class="carrier-filter-btn" data-filter="iatci">IATCI only</button>
-            <button type="button" class="carrier-filter-btn" data-filter="iet">IET only</button>
-        </div>
-
-        <div class="table-scroll">
-            <table class="carrier-table" id="carrierTableMain">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Carrier</th>
-                        <th>Code</th>
-                        <th>Accnt</th>
-                        <th>Host</th>
-                        <th>Type</th>
-                        <th>IATCI</th>
-                        <th>IATCI Type</th>
-                        <th>Through check-in BP</th>
-                        <th>Through check-in Bag</th>
-                        <th>BP at transfer</th>
-                        <th>Remarks</th>
-                    </tr>
-                </thead>
-                <tbody id="carrierTableBody"></tbody>
-            </table>
-        </div>
+        </details>
 
         <div class="ops-info-card interline-info-footer">
             <h3>Interline Reference Notes</h3>
