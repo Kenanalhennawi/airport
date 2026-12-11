@@ -20,22 +20,9 @@
     <link rel="stylesheet" href="vendor/tom-select.css">
     <link rel="stylesheet" href="style.css">
     <style>
-        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain {
-            min-width: 0;
-            width: 100%;
-        }
-        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(1),
-        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(4),
-        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(5),
-        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(6),
-        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(7),
-        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(8),
-        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain tr > :nth-child(11) {
-            display: none;
-        }
-        #carrierTechnical:not(:checked) ~ .table-scroll #carrierTableMain :is(td, th) {
-            white-space: normal;
-        }
+        #carrierAnswers article { padding: 1rem; margin-bottom: .75rem; border: 1px solid #cbd5df; border-radius: .75rem; }
+        #carrierAnswers dl { display: grid; grid-template-columns: minmax(8rem, auto) 1fr; gap: .4rem 1rem; margin: .75rem 0; }
+        #carrierAnswers dd { margin: 0; font-weight: 600; }
     </style>
 </head>
 
@@ -124,36 +111,8 @@
 
 
 
-        <div class="carrier-filter-wrap">
-            <span class="carrier-filter-label">Filter:</span>
-            <button type="button" class="carrier-filter-btn active" data-filter="all">All</button>
-            <button type="button" class="carrier-filter-btn" data-filter="iatci">IATCI only</button>
-            <button type="button" class="carrier-filter-btn" data-filter="iet">Bags through to destination</button>
-        </div>
-
-        <input type="checkbox" id="carrierTechnical" aria-controls="carrierTableMain">
-        <label for="carrierTechnical">Show technical details</label>
-        <div class="table-scroll">
-            <table class="carrier-table" id="carrierTableMain">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Carrier</th>
-                        <th>Code</th>
-                        <th>Accnt</th>
-                        <th>Host</th>
-                        <th>Type</th>
-                        <th>IATCI</th>
-                        <th>IATCI Type</th>
-                        <th>Boarding pass at origin?</th>
-                        <th>Bags to final destination?</th>
-                        <th>BP at transfer</th>
-                        <th>Conditions &amp; next steps</th>
-                    </tr>
-                </thead>
-                <tbody id="carrierTableBody"></tbody>
-            </table>
-        </div>
+        <p id="carrierFeedback" role="status"></p>
+        <div id="carrierAnswers"></div>
 
         <details class="ops-info-card carrier-details">
             <summary>Dubai connection guide and minimum times</summary>
@@ -257,8 +216,8 @@
         </section>
         </details>
 
-        <div class="ops-info-card interline-info-footer">
-            <h3>Interline Reference Notes</h3>
+        <details class="ops-info-card interline-info-footer">
+            <summary>Ticketing, rebooking and connection time exceptions</summary>
 
             <p>
                 <strong>What this is:</strong>
@@ -443,7 +402,7 @@
                     flydubai.com – Connecting with Other Airlines
                 </a>
             </div>
-        </div>
+        </details>
     </div>
 </div>
 
@@ -841,5 +800,48 @@
 <script src="data.js"></script>
     <script src="specialServicesData.js"></script>
 <script src="script.js"></script>
+<script>
+(function () {
+    const input = document.getElementById('searchInput');
+    const answers = document.getElementById('carrierAnswers');
+    const feedback = document.getElementById('carrierFeedback');
+    function element(tag, value) {
+        const node = document.createElement(tag);
+        node.textContent = value;
+        return node;
+    }
+    function renderAnswers() {
+        const query = input.value.trim().toLowerCase();
+        answers.replaceChildren();
+        feedback.textContent = '';
+        if (!query) return;
+        const carriers = getUniqueInterlineCarriers();
+        const exact = carriers.find(row => row.code.toLowerCase() === query);
+        const matches = exact ? [exact] : carriers.filter(row =>
+            [row.carrier, row.code, row.remarks].some(value => (value || '').toLowerCase().includes(query))
+        ).sort((a, b) => a.carrier.localeCompare(b.carrier));
+        if (!matches.length) feedback.textContent = 'No match. Try the airline name or its two-character code.';
+        for (const row of matches) {
+            const card = document.createElement('article');
+            card.append(element('h3', row.carrier + (row.code === '—' ? '' : ' (' + row.code + ')')));
+            const facts = document.createElement('dl');
+            const bag = {YES: 'To final destination', NO: 'Collect in Dubai', Conditional: 'Subject to eligibility and fee'};
+            const bp = row.throughCheckInBp === 'YES' ? 'At origin' :
+                row.bpAtTransfer === 'YES' ? 'At the transfer desk' :
+                row.throughCheckInBag === 'NO' && row.bpAtTransfer === 'NO' ? 'At onward check-in' : 'Confirm with the airline';
+            facts.append(element('dt', 'Checked bags'), element('dd', bag[row.throughCheckInBag] || 'Confirm with the airline'),
+                element('dt', 'Boarding pass'), element('dd', row.code === 'EK' ? 'At origin or in Dubai' : bp));
+            card.append(facts);
+            const note = (row.remarks || '').replace(/(?:IET Activation|IATCI activation)[^.]*(?:\.\s*|$)/i, '').trim();
+            if (note) card.append(element('p', note));
+            answers.append(card);
+        }
+    }
+    input.addEventListener('input', () => {
+        if (document.getElementById('tabInterline').getAttribute('aria-pressed') === 'true') renderAnswers();
+    });
+    document.getElementById('tabInterline').addEventListener('click', () => queueMicrotask(renderAnswers));
+})();
+</script>
 </body>
 </html>
