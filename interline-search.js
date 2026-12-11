@@ -7,6 +7,9 @@
         node.textContent = value;
         return node;
     }
+    function compactName(value) {
+        return (value || '').toLowerCase().replace(/\s+/g, '');
+    }
     function resetAnswers() {
         answers.replaceChildren();
         answers.hidden = true;
@@ -18,15 +21,20 @@
         if (!query) return;
         const carriers = getUniqueInterlineCarriers();
         const exact = carriers.find(row => row.code.toLowerCase() === query ||
-            row.carrier.toLowerCase().replace(/\s+/g, '') === query.replace(/\s+/g, ''));
+            [row.carrier, row.searchAlias].some(name => compactName(name) === compactName(query)));
         const matches = exact ? [exact] : carriers.filter(row =>
-            [row.carrier, row.code, row.remarks].some(value => (value || '').toLowerCase().includes(query))
+            [row.carrier, row.searchAlias, row.code, row.remarks].some(value => (value || '').toLowerCase().includes(query))
         ).sort((a, b) => a.carrier.localeCompare(b.carrier));
         if (!matches.length) feedback.textContent = 'No match. Try the airline name or its two-character code.';
         answers.hidden = matches.length === 0;
         for (const row of matches) {
             const card = document.createElement('article');
             card.append(element('h3', row.carrier + (row.code === '—' ? '' : ' (' + row.code + ')')));
+            if (row.code === '9B') {
+                card.append(element('p', 'Onward connection by DB Rail. Confirm where to collect checked bags for this itinerary and check the rail travel documents before boarding the train.'));
+                answers.append(card);
+                continue;
+            }
             if (row.type === 'Ticketing Partner') {
                 card.append(element('p', 'Confirm baggage transfer and onward boarding pass collection with the operating airline.'));
                 if (row.remarks) card.append(element('p', row.remarks));
